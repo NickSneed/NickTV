@@ -1,6 +1,7 @@
 import './App.css';
 import Controls from './components/Controls';
 import PlayerStage from './components/PlayerStage';
+import StatusDisplay from './components/StatusDisplay';
 import useRetroTV from './hooks/useRetroTV';
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
 
     return (
         <div className="tv-container">
+            <StatusDisplay statusText={statusText} />
             <PlayerStage
                 wrapperRef={playerWrapperRef}
                 activePlayer={activePlayer}
@@ -26,7 +28,6 @@ export default function App() {
                 skipDisabled={skipDisabled}
                 soundEnabled={soundEnabled}
                 isFullscreen={isFullscreen}
-                statusText={statusText}
                 onSkip={skipCurrentVideo}
                 onToggleAudio={toggleAudio}
                 onToggleFullscreen={toggleFullscreen}

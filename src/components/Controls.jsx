@@ -27,7 +27,6 @@ export default function Controls({
             >
                 {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             </button>
-            <span id="status">{statusText}</span>
         </div>
     );
 }
