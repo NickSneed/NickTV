@@ -1,3 +1,3 @@
 export const MAIN_PLAYLIST_ID = 'PLTqK8Cy3wcFA';
 export const COMMERCIALS_PLAYLIST_ID = 'PLU0QUvx1mDgE';
-export const COMMERCIALS_PER_BREAK = 4;
+export const COMMERCIALS_PER_BREAK = 6;
