@@ -169,7 +169,7 @@ export default function useRetroTV() {
                     cc_load_policy: 0,
                     mute: 1,
                     rel: 0,
-                    controls: 0,
+                    controls: 1,
                     modestbranding: 1
                 },
                 events: {
