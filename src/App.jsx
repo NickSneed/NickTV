@@ -7,6 +7,7 @@ const COMMERCIALS_PER_BREAK = 4;
 
 export default function App() {
     const playerRefs = useRef({ main: null, commercials: null });
+    const playerWrapperRef = useRef(null);
     const loadPhaseRef = useRef('INIT_MAIN');
     const mainVideosRef = useRef([]);
     const commercialVideosRef = useRef([]);
@@ -21,6 +22,7 @@ export default function App() {
     const [skipDisabled, setSkipDisabled] = useState(true);
     const [activePlayer, setActivePlayer] = useState(null);
     const [soundEnabled, setSoundEnabled] = useState(false);
+    const [isFullscreen, setIsFullscreen] = useState(false);
     const playNextVideoRef = useRef(null);
 
     const toggleAudio = () => {
@@ -36,9 +38,28 @@ export default function App() {
         }
     };
 
+    const toggleFullscreen = async () => {
+        const wrapper = playerWrapperRef.current;
+        if (!wrapper?.requestFullscreen) return;
+
+        try {
+            if (document.fullscreenElement === wrapper) {
+                await document.exitFullscreen();
+            } else {
+                await wrapper.requestFullscreen();
+            }
+        } catch (error) {
+            console.error('Could not toggle fullscreen:', error);
+        }
+    };
+
     useEffect(() => {
         const players = playerRefs.current;
         const timers = [];
+        const handleFullscreenChange = () => {
+            setIsFullscreen(document.fullscreenElement === playerWrapperRef.current);
+        };
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
 
         const pickRandomCommercial = () => {
             const comms = commercialVideosRef.current;
@@ -202,6 +223,7 @@ export default function App() {
                 window.onYouTubeIframeAPIReady = null;
             }
             timers.forEach((timer) => window.clearInterval(timer));
+            document.removeEventListener('fullscreenchange', handleFullscreenChange);
             players.main?.destroy();
             players.commercials?.destroy();
         };
@@ -209,7 +231,10 @@ export default function App() {
 
     return (
         <div className="tv-container">
-            <div className="player-wrapper">
+            <div
+                className="player-wrapper"
+                ref={playerWrapperRef}
+            >
                 <div
                     className={`player-layer ${activePlayer === 'main' ? '' : 'is-hidden'}`}
                     aria-hidden={activePlayer !== 'main'}
@@ -236,6 +261,12 @@ export default function App() {
                     disabled={skipDisabled}
                 >
                     {soundEnabled ? 'Mute Audio' : 'Enable Audio'}
+                </button>
+                <button
+                    onClick={toggleFullscreen}
+                    disabled={skipDisabled}
+                >
+                    {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                 </button>
                 <span id="status">{statusText}</span>
             </div>
