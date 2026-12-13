@@ -7,9 +7,6 @@ export default function useRetroTV() {
 
     const toggleFullscreen = () => {
         baseToggleFullscreen();
-        if (!isFullscreen && !playerState.soundEnabled) {
-            playerState.toggleAudio();
-        }
     };
 
     return {
