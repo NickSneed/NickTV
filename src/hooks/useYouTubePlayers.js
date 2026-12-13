@@ -39,6 +39,25 @@ export default function useYouTubePlayers() {
         }
     };
 
+    const [ccEnabled, setCcEnabled] = useState(false);
+    const ccEnabledRef = useRef(false);
+
+    const toggleCC = () => {
+        const enabled = !ccEnabledRef.current;
+        ccEnabledRef.current = enabled;
+        setCcEnabled(enabled);
+
+        const activePlayerInstance = playerRefs.current[activePlayerRef.current];
+        if (activePlayerInstance) {
+            if (enabled) {
+                activePlayerInstance.loadModule('captions');
+                activePlayerInstance.setOption('captions', 'track', { languageCode: 'en' }); // or your preferred language code
+            } else {
+                activePlayerInstance.unloadModule('captions');
+            }
+        }
+    };
+
     useEffect(() => {
         const players = playerRefs.current;
         const timers = [];
@@ -141,7 +160,7 @@ export default function useYouTubePlayers() {
                     playsinline: 1,
                     mute: 1,
                     rel: 0,
-                    controls: 1,
+                    controls: 0,
                     modestbranding: 1,
                     fs: 0
                 },
@@ -211,7 +230,9 @@ export default function useYouTubePlayers() {
         skipDisabled,
         soundEnabled,
         statusText,
+        ccEnabled,
         skipCurrentVideo: () => playNextVideoRef.current?.(),
-        toggleAudio
+        toggleAudio,
+        toggleCC
     };
 }

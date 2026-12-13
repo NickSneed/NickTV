@@ -8,12 +8,14 @@ export default function App() {
     const {
         activePlayer,
         isFullscreen,
+        ccEnabled,
         playerWrapperRef,
         skipDisabled,
         soundEnabled,
         statusText,
         skipCurrentVideo,
         toggleAudio,
+        toggleCC,
         toggleFullscreen
     } = useRetroTV();
 
@@ -27,9 +29,12 @@ export default function App() {
             <Controls
                 skipDisabled={skipDisabled}
                 soundEnabled={soundEnabled}
+                ccEnabled={ccEnabled} // <-- Pass down
                 isFullscreen={isFullscreen}
                 onSkip={skipCurrentVideo}
                 onToggleAudio={toggleAudio}
+                onToggleAudio={toggleAudio}
+                onToggleCC={toggleCC} // <-- Pass down
                 onToggleFullscreen={toggleFullscreen}
             />
         </div>

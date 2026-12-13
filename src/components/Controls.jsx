@@ -1,9 +1,11 @@
 export default function Controls({
     skipDisabled,
     soundEnabled,
+    ccEnabled,
     isFullscreen,
     onSkip,
     onToggleAudio,
+    onToggleCC,
     onToggleFullscreen
 }) {
     return (
@@ -19,6 +21,12 @@ export default function Controls({
                 disabled={skipDisabled}
             >
                 {soundEnabled ? 'Mute Audio' : 'Enable Audio'}
+            </button>
+            <button
+                onClick={onToggleCC}
+                disabled={skipDisabled}
+            >
+                {ccEnabled ? 'Disable CC' : 'Enable CC'}
             </button>
             <button
                 onClick={onToggleFullscreen}
