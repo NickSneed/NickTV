@@ -28,12 +28,18 @@ export default function useFullscreen() {
         const wrapper = wrapperRef.current;
         if (!wrapper || !isFullscreen) return;
 
+        // Function to hide cursor
+        const hideCursor = () => {
+            wrapper.classList.add('cursor-hidden');
+        };
+
+        // Start timer immediately upon entering fullscreen
+        timeoutId = setTimeout(hideCursor, 1000);
+
         const handleMouseMove = () => {
             wrapper.classList.remove('cursor-hidden');
             clearTimeout(timeoutId);
-            timeoutId = setTimeout(() => {
-                wrapper.classList.add('cursor-hidden');
-            }, 1000);
+            timeoutId = setTimeout(hideCursor, 1000);
         };
 
         window.addEventListener('mousemove', handleMouseMove);
