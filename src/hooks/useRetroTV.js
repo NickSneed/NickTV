@@ -190,6 +190,7 @@ export default function useRetroTV() {
                 playerVars: {
                     autoplay: 1,
                     cc_load_policy: 0,
+                    playsinline: 1, // <--- ADD THIS
                     mute: 1,
                     rel: 0,
                     controls: 1,
