@@ -43,18 +43,27 @@ export default function useYouTubePlayers() {
     const ccEnabledRef = useRef(false);
 
     const toggleCC = () => {
-        const enabled = !ccEnabledRef.current;
-        ccEnabledRef.current = enabled;
-        setCcEnabled(enabled);
+        ccEnabledRef.current = !ccEnabledRef.current;
+        setCcEnabled(ccEnabledRef.current);
 
         const activePlayerInstance = playerRefs.current[activePlayerRef.current];
         if (activePlayerInstance) {
-            if (enabled) {
+            if (ccEnabledRef.current) {
                 activePlayerInstance.loadModule('captions');
-                activePlayerInstance.setOption('captions', 'track', { languageCode: 'en' }); // or your preferred language code
+                activePlayerInstance.setOption('captions', 'track', { languageCode: 'en' });
             } else {
                 activePlayerInstance.unloadModule('captions');
             }
+        }
+    };
+
+    const applyCCState = (playerInstance) => {
+        if (!playerInstance) return;
+        if (ccEnabledRef.current) {
+            playerInstance.loadModule('captions');
+            playerInstance.setOption('captions', 'track', { languageCode: 'en' });
+        } else {
+            playerInstance.unloadModule('captions');
         }
     };
 
@@ -80,12 +89,18 @@ export default function useYouTubePlayers() {
             activePlayerRef.current = toRole;
             setActivePlayer(toRole);
 
+            const activePlayerInstance = playerRefs.current[toRole];
+
             if (soundEnabledRef.current) {
-                playerRefs.current[toRole]?.unMute();
+                activePlayerInstance?.unMute();
             } else {
-                playerRefs.current[toRole]?.mute();
+                activePlayerInstance?.mute();
             }
-            playerRefs.current[toRole]?.loadVideoById(videoId);
+
+            // Sync Closed Captions state on player/video switch
+            applyCCState(activePlayerInstance);
+
+            activePlayerInstance?.loadVideoById(videoId);
         };
 
         const playNextVideo = () => {
@@ -172,12 +187,15 @@ export default function useYouTubePlayers() {
                         pollPlaylist(role, player);
                     },
                     onStateChange: (event) => {
-                        if (
-                            role === activePlayerRef.current &&
-                            loadPhaseRef.current === 'PLAYING' &&
-                            event.data === window.YT.PlayerState.ENDED
-                        ) {
-                            playNextVideo();
+                        if (role === activePlayerRef.current) {
+                            applyCCState(event.target);
+
+                            if (
+                                loadPhaseRef.current === 'PLAYING' &&
+                                event.data === window.YT.PlayerState.ENDED
+                            ) {
+                                playNextVideo();
+                            }
                         }
                     },
                     onError: (event) => {

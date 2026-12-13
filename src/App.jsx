@@ -29,12 +29,11 @@ export default function App() {
             <Controls
                 skipDisabled={skipDisabled}
                 soundEnabled={soundEnabled}
-                ccEnabled={ccEnabled} // <-- Pass down
+                ccEnabled={ccEnabled}
                 isFullscreen={isFullscreen}
                 onSkip={skipCurrentVideo}
                 onToggleAudio={toggleAudio}
-                onToggleAudio={toggleAudio}
-                onToggleCC={toggleCC} // <-- Pass down
+                onToggleCC={toggleCC}
                 onToggleFullscreen={toggleFullscreen}
             />
         </div>

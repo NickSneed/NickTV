@@ -94,3 +94,21 @@ button:disabled {
     z-index: 99999 !important;
     background: #000 !important;
 }
+
+.controls {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+/* Stack buttons vertically on mobile */
+@media (max-width: 768px) {
+    .controls {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .controls button {
+        width: 100%;
+    }
+}
