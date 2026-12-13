@@ -114,7 +114,7 @@ body::before {
 .tv-title-link {
     color: var(--cream);
     text-decoration: none;
-    font-size: 1.25rem;
+    font-size: 2rem;
     font-weight: bold;
     letter-spacing: 0.1em;
     font-family: inherit;
