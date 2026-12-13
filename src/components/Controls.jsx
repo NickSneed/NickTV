@@ -2,7 +2,6 @@ export default function Controls({
     skipDisabled,
     soundEnabled,
     isFullscreen,
-    statusText,
     onSkip,
     onToggleAudio,
     onToggleFullscreen
