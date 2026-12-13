@@ -41,6 +41,16 @@ export default function App() {
 
     return (
         <div className="tv-container">
+            <a
+                href="#"
+                className="tv-title-link"
+                onClick={(e) => {
+                    e.preventDefault();
+                    window.location.reload();
+                }}
+            >
+                Retro TV
+            </a>
             <PlayerStage
                 wrapperRef={playerWrapperRef}
                 activePlayer={activePlayer}

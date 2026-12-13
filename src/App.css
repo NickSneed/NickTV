@@ -111,6 +111,17 @@ body::before {
     border-radius: 0;
 }
 
+.tv-title-link {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 1.25rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    font-family: inherit;
+    cursor: pointer;
+    text-shadow: 0 0 8px rgba(232, 223, 197, 0.4);
+}
+
 .player-wrapper.cursor-hidden,
 .player-wrapper.cursor-hidden * {
     cursor: none !important;
