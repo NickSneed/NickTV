@@ -3,27 +3,61 @@ import { useEffect, useRef, useState } from 'react';
 export default function useFullscreen() {
     const wrapperRef = useRef(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
     useEffect(() => {
         const handleFullscreenChange = () => {
-            setIsFullscreen(document.fullscreenElement === wrapperRef.current);
+            if (isIOS) return; // iOS uses custom state tracking
+            setIsFullscreen(
+                document.fullscreenElement === wrapperRef.current ||
+                    document.webkitFullscreenElement === wrapperRef.current
+            );
         };
 
         document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
         return () => {
             document.removeEventListener('fullscreenchange', handleFullscreenChange);
+            document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
         };
-    }, []);
+    }, [isIOS]);
 
     const toggleFullscreen = async () => {
         const wrapper = wrapperRef.current;
-        if (!wrapper?.requestFullscreen) return;
+        if (!wrapper) return;
 
-        try {
-            if (document.fullscreenElement === wrapper) {
-                await document.exitFullscreen();
+        // Handle iOS fallback (CSS-based pseudo-fullscreen)
+        if (isIOS) {
+            const nextState = !isFullscreen;
+            setIsFullscreen(nextState);
+
+            // Optional: Toggle a class on the wrapper or document body if needed
+            if (nextState) {
+                wrapper.classList.add('ios-fullscreen');
             } else {
-                await wrapper.requestFullscreen();
+                wrapper.classList.remove('ios-fullscreen');
+            }
+            return;
+        }
+
+        // Standard / WebKit fullscreen for other platforms
+        try {
+            const currentFullscreenEl =
+                document.fullscreenElement || document.webkitFullscreenElement;
+
+            if (!currentFullscreenEl) {
+                if (wrapper.requestFullscreen) {
+                    await wrapper.requestFullscreen();
+                } else if (wrapper.webkitRequestFullscreen) {
+                    wrapper.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    await document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
             }
         } catch (error) {
             console.error('Could not toggle fullscreen:', error);
