@@ -3,7 +3,14 @@ import useYouTubePlayers from './useYouTubePlayers';
 
 export default function useRetroTV() {
     const playerState = useYouTubePlayers();
-    const { isFullscreen, toggleFullscreen, wrapperRef } = useFullscreen();
+    const { isFullscreen, toggleFullscreen: baseToggleFullscreen, wrapperRef } = useFullscreen();
+
+    const toggleFullscreen = () => {
+        baseToggleFullscreen();
+        if (!isFullscreen && !playerState.soundEnabled) {
+            playerState.toggleAudio();
+        }
+    };
 
     return {
         ...playerState,
