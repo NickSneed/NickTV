@@ -41,13 +41,13 @@ export default function App() {
 
     return (
         <div className="tv-container">
-            <StatusDisplay statusText={statusText} />
             <PlayerStage
                 wrapperRef={playerWrapperRef}
                 activePlayer={activePlayer}
                 isFullscreen={isFullscreen}
                 onExitFullscreen={toggleFullscreen}
             />
+            <StatusDisplay statusText={statusText} />
             <Controls
                 skipDisabled={skipDisabled}
                 soundEnabled={soundEnabled}

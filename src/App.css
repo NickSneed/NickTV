@@ -1,3 +1,8 @@
+/* =================================================================utta
+   RetroTV - App Styles
+   ================================================================ */
+
+/* Layout & Containers */
 body {
     margin: 0;
     background: #0f0f0f;
@@ -20,6 +25,7 @@ body {
     width: 100%;
 }
 
+/* Player & Layers */
 .player-wrapper {
     position: relative;
     width: 100%;
@@ -68,10 +74,30 @@ body {
     height: 100%;
 }
 
+/* Controls & UI */
 .controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+    padding: 0 1rem;
+    box-sizing: border-box;
     gap: 1rem;
     align-items: center;
+
+    button {
+        width: 100%;
+    }
+
+    @media (min-width: 769px) {
+        display: flex;
+        flex-direction: row;
+        width: auto;
+        padding: 0;
+        button {
+            min-width: 10em;
+            width: auto;
+        }
+    }
 }
 
 button {
@@ -83,6 +109,11 @@ button {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+    background: #cc0000;
 }
 
 button:disabled {
@@ -95,6 +126,7 @@ button:disabled {
     color: #aaa;
 }
 
+/* iOS & Fullscreen Utilities */
 .ios-fullscreen {
     position: fixed !important;
     top: 0 !important;
@@ -103,22 +135,4 @@ button:disabled {
     height: 100vh !important;
     z-index: 99999 !important;
     background: #000 !important;
-}
-
-.controls {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-}
-
-/* Stack buttons vertically on mobile */
-@media (max-width: 768px) {
-    .controls {
-        flex-direction: column;
-        width: 100%;
-    }
-
-    .controls button {
-        width: 100%;
-    }
 }

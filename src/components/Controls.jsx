@@ -14,7 +14,7 @@ export default function Controls({
                 onClick={onSkip}
                 disabled={skipDisabled}
             >
-                Skip Current Video
+                Skip Video
             </button>
             <button
                 onClick={onToggleAudio}
