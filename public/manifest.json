@@ -1,6 +1,12 @@
 {
    "name":"Retro TV",
-   "short_name":"RTV",
+   "short_name": "RTV",
+   "description": "Retro TV",
+   "scope": "/",
+   "start_url": "/",
+   "theme_color": "#FF0000",
+   "background_color": "#FF0000",
+   "display": "standalone",
    "icons":[
       {
          "src":"/android-chrome-192x192.png",
@@ -17,8 +23,5 @@
          "type": "image/png",
          "sizes": "700x700"
       }
-   ],
-   "theme_color":"#d8d0b5",
-   "background_color":"#d8d0b5",
-   "display":"standalone"
+   ]
 }
