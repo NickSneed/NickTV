@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
     COMMERCIALS_PER_BREAK,
     COMMERCIALS_PLAYLIST_ID,
-    MAIN_PLAYLIST_ID
+    MAIN_PLAYLIST_ID,
+    MAIN_REPEAT_LIMIT
 } from '../config/playlists';
 
 export default function useRetroTV() {
@@ -12,6 +13,7 @@ export default function useRetroTV() {
     const mainVideosRef = useRef([]);
     const commercialVideosRef = useRef([]);
     const recentCommercialsRef = useRef([]);
+    const recentMainVideosRef = useRef([]);
     const commercialsRemainingRef = useRef(0);
     const playerErrorsRef = useRef({ main: null, commercials: null });
     const playlistsLoadedRef = useRef({ main: false, commercials: false });
@@ -81,6 +83,26 @@ export default function useRetroTV() {
             return candidate;
         };
 
+        const pickRandomMain = () => {
+            const mainVideos = mainVideosRef.current;
+            if (!mainVideos || mainVideos.length === 0) return null;
+
+            if (mainVideos.length <= MAIN_REPEAT_LIMIT) {
+                return mainVideos[Math.floor(Math.random() * mainVideos.length)];
+            }
+
+            let candidate;
+            do {
+                candidate = mainVideos[Math.floor(Math.random() * mainVideos.length)];
+            } while (recentMainVideosRef.current.includes(candidate));
+
+            recentMainVideosRef.current.push(candidate);
+            if (recentMainVideosRef.current.length >= MAIN_REPEAT_LIMIT) {
+                recentMainVideosRef.current.shift();
+            }
+            return candidate;
+        };
+
         const playNextVideo = () => {
             if (commercialsRemainingRef.current > 0) {
                 const adId = pickRandomCommercial();
@@ -106,20 +128,21 @@ export default function useRetroTV() {
             }
 
             if (mainVideosRef.current.length > 0) {
-                const mainId =
-                    mainVideosRef.current[Math.floor(Math.random() * mainVideosRef.current.length)];
-                setStatusText('Now Playing: Main Feature');
-                commercialsRemainingRef.current = COMMERCIALS_PER_BREAK;
-                playerRefs.current.commercials?.stopVideo();
-                playerRefs.current.commercials?.mute();
-                activePlayerRef.current = 'main';
-                setActivePlayer('main');
-                if (soundEnabledRef.current) {
-                    playerRefs.current.main?.unMute();
-                } else {
-                    playerRefs.current.main?.mute();
+                const mainId = pickRandomMain();
+                if (mainId) {
+                    setStatusText('Now Playing: Main Feature');
+                    commercialsRemainingRef.current = COMMERCIALS_PER_BREAK;
+                    playerRefs.current.commercials?.stopVideo();
+                    playerRefs.current.commercials?.mute();
+                    activePlayerRef.current = 'main';
+                    setActivePlayer('main');
+                    if (soundEnabledRef.current) {
+                        playerRefs.current.main?.unMute();
+                    } else {
+                        playerRefs.current.main?.mute();
+                    }
+                    playerRefs.current.main?.loadVideoById(mainId);
                 }
-                playerRefs.current.main?.loadVideoById(mainId);
             }
         };
 
