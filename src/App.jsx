@@ -25,6 +25,8 @@ export default function App() {
             <PlayerStage
                 wrapperRef={playerWrapperRef}
                 activePlayer={activePlayer}
+                isFullscreen={isFullscreen}
+                onExitFullscreen={toggleFullscreen}
             />
             <Controls
                 skipDisabled={skipDisabled}
