@@ -4,8 +4,8 @@
    "description": "Retro TV",
    "scope": "/",
    "start_url": "/",
-   "theme_color": "#FF0000",
-   "background_color": "#FF0000",
+   "theme_color": "#17191a",
+   "background_color": "#17191a",
    "display": "standalone",
    "icons":[
       {
