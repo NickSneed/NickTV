@@ -23,6 +23,27 @@ export default function useFullscreen() {
         };
     }, [isIOS]);
 
+    useEffect(() => {
+        let timeoutId;
+        const wrapper = wrapperRef.current;
+        if (!wrapper || !isFullscreen) return;
+
+        const handleMouseMove = () => {
+            wrapper.classList.remove('cursor-hidden');
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                wrapper.classList.add('cursor-hidden');
+            }, 1000);
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            clearTimeout(timeoutId);
+            wrapper.classList.remove('cursor-hidden');
+        };
+    }, [isFullscreen]);
+
     const toggleFullscreen = async () => {
         const wrapper = wrapperRef.current;
         if (!wrapper) return;
