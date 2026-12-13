@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import './App.css';
 import Controls from './components/Controls';
 import PlayerStage from './components/PlayerStage';
@@ -18,6 +19,25 @@ export default function App() {
         toggleCC,
         toggleFullscreen
     } = useRetroTV();
+
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            if (
+                event.key === 'ArrowRight' &&
+                !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
+            ) {
+                if (!skipDisabled) {
+                    event.preventDefault();
+                    skipCurrentVideo();
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [skipCurrentVideo, skipDisabled]);
 
     return (
         <div className="tv-container">
