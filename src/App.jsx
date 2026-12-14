@@ -49,7 +49,7 @@ export default function App() {
                     window.location.reload();
                 }}
             >
-                Retro TV
+                NickTV
             </a>
             <PlayerStage
                 wrapperRef={playerWrapperRef}
