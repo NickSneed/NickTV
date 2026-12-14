@@ -1,4 +1,4 @@
-# RetroTV
+# NickTV
 
 A nostalgic TV experience built with React and Vite. RetroTV allows users to flip through various video channels in a vintage-inspired interface.
 
