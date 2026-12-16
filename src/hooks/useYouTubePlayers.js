@@ -8,6 +8,16 @@ import {
 import { createRandomVideoPicker } from '../utils/videoSelection';
 
 export default function useYouTubePlayers() {
+    // --- State ---
+    // Tracks UI-related state that triggers component re-renders
+    const [statusText, setStatusText] = useState('Loading playlists...');
+    const [skipDisabled, setSkipDisabled] = useState(true);
+    const [activePlayer, setActivePlayer] = useState('main');
+    const [soundEnabled, setSoundEnabled] = useState(false);
+    const [ccEnabled, setCcEnabled] = useState(false);
+
+    // --- Refs ---
+    // Stores persistent values (players, queues, flags) that don't trigger re-renders
     const playerRefs = useRef({ main: null, commercials: null });
     const loadPhaseRef = useRef('INIT_MAIN');
     const mainVideosRef = useRef([]);
@@ -19,13 +29,29 @@ export default function useYouTubePlayers() {
     const playlistsLoadedRef = useRef({ main: false, commercials: false });
     const activePlayerRef = useRef(null);
     const soundEnabledRef = useRef(false);
+    const ccEnabledRef = useRef(false);
     const playNextVideoRef = useRef(null);
 
-    const [statusText, setStatusText] = useState('Loading playlists...');
-    const [skipDisabled, setSkipDisabled] = useState(true);
-    const [activePlayer, setActivePlayer] = useState('main');
-    const [soundEnabled, setSoundEnabled] = useState(false);
+    // --- Player Utilities ---
+    // Helper functions to manage CC state, audio, and player interactions
 
+    /**
+     * Applies the current closed captions state to a specific player instance.
+     * @param {Object} playerInstance - The YouTube player object.
+     */
+    const applyCCState = (playerInstance) => {
+        if (!playerInstance) return;
+        if (ccEnabledRef.current) {
+            playerInstance.loadModule('captions');
+            playerInstance.setOption('captions', 'track', { languageCode: 'en' });
+        } else {
+            playerInstance.unloadModule('captions');
+        }
+    };
+
+    /**
+     * Toggles the audio state (muted/unmuted) for the active player.
+     */
     const toggleAudio = () => {
         const enabled = !soundEnabledRef.current;
         soundEnabledRef.current = enabled;
@@ -39,34 +65,21 @@ export default function useYouTubePlayers() {
         }
     };
 
-    const [ccEnabled, setCcEnabled] = useState(false);
-    const ccEnabledRef = useRef(false);
-
+    /**
+     * Toggles the closed captions state and updates the active player.
+     */
     const toggleCC = () => {
         ccEnabledRef.current = !ccEnabledRef.current;
         setCcEnabled(ccEnabledRef.current);
 
         const activePlayerInstance = playerRefs.current[activePlayerRef.current];
         if (activePlayerInstance) {
-            if (ccEnabledRef.current) {
-                activePlayerInstance.loadModule('captions');
-                activePlayerInstance.setOption('captions', 'track', { languageCode: 'en' });
-            } else {
-                activePlayerInstance.unloadModule('captions');
-            }
+            applyCCState(activePlayerInstance);
         }
     };
 
-    const applyCCState = (playerInstance) => {
-        if (!playerInstance) return;
-        if (ccEnabledRef.current) {
-            playerInstance.loadModule('captions');
-            playerInstance.setOption('captions', 'track', { languageCode: 'en' });
-        } else {
-            playerInstance.unloadModule('captions');
-        }
-    };
-
+    // --- Effects & Logic ---
+    // Manages the YouTube Iframe API lifecycle, playlist initialization, and playback scheduling
     useEffect(() => {
         const players = playerRefs.current;
         const timers = [];
@@ -81,6 +94,11 @@ export default function useYouTubePlayers() {
             MAIN_REPEAT_LIMIT
         );
 
+        /**
+         * Switches the active player and loads the specified video.
+         * @param {string} toRole - The role of the player to switch to ('main' or 'commercials').
+         * @param {string} videoId - The YouTube video ID to load.
+         */
         const switchPlayer = (toRole, videoId) => {
             const fromRole = toRole === 'main' ? 'commercials' : 'main';
             playerRefs.current[fromRole]?.stopVideo();
@@ -90,19 +108,14 @@ export default function useYouTubePlayers() {
             setActivePlayer(toRole);
 
             const activePlayerInstance = playerRefs.current[toRole];
-
-            if (soundEnabledRef.current) {
-                activePlayerInstance?.unMute();
-            } else {
-                activePlayerInstance?.mute();
-            }
-
-            // Sync Closed Captions state on player/video switch
+            activePlayerInstance?.[soundEnabledRef.current ? 'unMute' : 'mute']();
             applyCCState(activePlayerInstance);
-
             activePlayerInstance?.loadVideoById(videoId);
         };
 
+        /**
+         * Determines the next video to play, choosing between ads and main content.
+         */
         const playNextVideo = () => {
             if (commercialsRemainingRef.current > 0) {
                 const adId = pickRandomCommercial();
@@ -130,6 +143,11 @@ export default function useYouTubePlayers() {
 
         playNextVideoRef.current = playNextVideo;
 
+        /**
+         * Polls the YouTube player to confirm the playlist has loaded.
+         * @param {string} role - The role of the player ('main' or 'commercials').
+         * @param {Object} player - The YouTube player object.
+         */
         const pollPlaylist = (role, player) => {
             let attempts = 0;
             const timer = window.setInterval(() => {
@@ -144,7 +162,6 @@ export default function useYouTubePlayers() {
                         commercialVideosRef.current = playlist;
                     }
                     playlistsLoadedRef.current[role] = true;
-                    console.log(`${role} playlist loaded:`, playlist);
 
                     if (playlistsLoadedRef.current.main && playlistsLoadedRef.current.commercials) {
                         loadPhaseRef.current = 'PLAYING';
@@ -153,12 +170,6 @@ export default function useYouTubePlayers() {
                     }
                 } else if (attempts >= 20) {
                     window.clearInterval(timer);
-                    const playlistId = role === 'main' ? MAIN_PLAYLIST_ID : COMMERCIALS_PLAYLIST_ID;
-                    console.error(`Could not load ${role} playlist`, {
-                        playlistId,
-                        playerError: playerErrorsRef.current[role],
-                        currentPlaylist: playlist ?? null
-                    });
                     setStatusText(
                         `Could not load ${role} playlist. Check the playlist ID and availability.`
                     );
@@ -167,6 +178,13 @@ export default function useYouTubePlayers() {
             timers.push(timer);
         };
 
+        /**
+         * Creates and initializes a new YouTube player instance.
+         * @param {string} role - The role of the player ('main' or 'commercials').
+         * @param {string} elementId - The ID of the DOM element to host the player.
+         * @param {string} playlistId - The YouTube playlist ID.
+         * @returns {Object} The initialized YouTube player.
+         */
         const createPlayer = (role, elementId, playlistId) => {
             return new window.YT.Player(elementId, {
                 playerVars: {
@@ -189,7 +207,6 @@ export default function useYouTubePlayers() {
                     onStateChange: (event) => {
                         if (role === activePlayerRef.current) {
                             applyCCState(event.target);
-
                             if (
                                 loadPhaseRef.current === 'PLAYING' &&
                                 event.data === window.YT.PlayerState.ENDED
@@ -200,7 +217,6 @@ export default function useYouTubePlayers() {
                     },
                     onError: (event) => {
                         playerErrorsRef.current[role] = event.data;
-                        console.warn(`YouTube ${role} player error:`, event.data);
                         if (
                             role === activePlayerRef.current &&
                             loadPhaseRef.current === 'PLAYING'
