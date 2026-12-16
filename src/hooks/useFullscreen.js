@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 
+/**
+ * Custom hook to manage fullscreen state, including mouse-idle cursor hiding
+ * and specific fallbacks for iOS devices.
+ */
 export default function useFullscreen() {
     const wrapperRef = useRef(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
+
+    // Check for iOS platform to apply workarounds
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
+    // Sync isFullscreen state with actual document events
     useEffect(() => {
         const handleFullscreenChange = () => {
-            if (isIOS) return; // iOS uses custom state tracking
+            if (isIOS) return; // iOS doesn't trigger standard fullscreenchange events
             setIsFullscreen(
                 document.fullscreenElement === wrapperRef.current ||
                     document.webkitFullscreenElement === wrapperRef.current
@@ -23,22 +30,23 @@ export default function useFullscreen() {
         };
     }, [isIOS]);
 
+    // Handle idle-mouse cursor hiding logic
     useEffect(() => {
         let timeoutId;
         const wrapper = wrapperRef.current;
         if (!wrapper || !isFullscreen) return;
 
-        // Function to hide cursor
+        // Apply class to hide cursor
         const hideCursor = () => {
             wrapper.classList.add('cursor-hidden');
         };
 
-        // Start timer immediately upon entering fullscreen
+        // Start 1s inactivity timer when entering fullscreen
         timeoutId = setTimeout(hideCursor, 1000);
 
         const handleMouseMove = () => {
-            wrapper.classList.remove('cursor-hidden');
-            clearTimeout(timeoutId);
+            wrapper.classList.remove('cursor-hidden'); // Show cursor on move
+            clearTimeout(timeoutId); // Reset the timer
             timeoutId = setTimeout(hideCursor, 1000);
         };
 
@@ -46,20 +54,22 @@ export default function useFullscreen() {
         return () => {
             window.removeEventListener('mousemove', handleMouseMove);
             clearTimeout(timeoutId);
-            wrapper.classList.remove('cursor-hidden');
+            wrapper.classList.remove('cursor-hidden'); // Ensure cursor is visible on exit
         };
     }, [isFullscreen]);
 
+    /**
+     * Toggles fullscreen mode, using browser APIs or custom iOS CSS classes.
+     */
     const toggleFullscreen = async () => {
         const wrapper = wrapperRef.current;
         if (!wrapper) return;
 
-        // Handle iOS fallback (CSS-based pseudo-fullscreen)
+        // iOS Fallback: Uses CSS 'ios-fullscreen' class for a faux-fullscreen experience
         if (isIOS) {
             const nextState = !isFullscreen;
             setIsFullscreen(nextState);
 
-            // Optional: Toggle a class on the wrapper or document body if needed
             if (nextState) {
                 wrapper.classList.add('ios-fullscreen');
             } else {
@@ -68,18 +78,20 @@ export default function useFullscreen() {
             return;
         }
 
-        // Standard / WebKit fullscreen for other platforms
+        // Standard / WebKit fullscreen implementation for desktops and Android
         try {
             const currentFullscreenEl =
                 document.fullscreenElement || document.webkitFullscreenElement;
 
             if (!currentFullscreenEl) {
+                // Request fullscreen if not currently active
                 if (wrapper.requestFullscreen) {
                     await wrapper.requestFullscreen();
                 } else if (wrapper.webkitRequestFullscreen) {
                     wrapper.webkitRequestFullscreen();
                 }
             } else {
+                // Exit fullscreen if already active
                 if (document.exitFullscreen) {
                     await document.exitFullscreen();
                 } else if (document.webkitExitFullscreen) {
